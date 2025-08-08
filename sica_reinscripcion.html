@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SICA - Reinscripción</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            max-width: 500px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            padding: 40px 30px 30px 30px;
+        }
+        .header {
+            background: linear-gradient(180deg, #2c5530 0%, #1a3a1f 100%);
+            color: white;
+            padding: 24px 30px;
+            border-radius: 16px 16px 0 0;
+            margin: -40px -30px 30px -30px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .header-title {
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .section {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 30px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        .section-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #2c5530;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .total-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 18px;
+            margin-bottom: 18px;
+        }
+        .total-label {
+            font-weight: 600;
+            color: #2c5530;
+        }
+        .total-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #FF5722;
+        }
+        .payment-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e8f5e8 100%);
+            border: 2px solid #4CAF50;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        .payment-methods {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .payment-method {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 180px;
+        }
+        .payment-method.selected {
+            border-color: #4CAF50;
+            background: linear-gradient(135deg, #e8f5e8 0%, #f1f8e9 100%);
+        }
+        .payment-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #4CAF50;
+        }
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #4CAF50, #81C784);
+            color: white;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+        }
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #666;
+            border: 2px solid #e9ecef;
+        }
+        .btn-secondary:hover {
+            background: #e9ecef;
+            border-color: #ddd;
+        }
+        .confirmation-section {
+            display: none;
+            background: #e8f5e8;
+            border: 2px solid #4CAF50;
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            color: #2e7d32;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        .reference-section {
+            display: none;
+            background: #e3f2fd;
+            border: 2px solid #2196F3;
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            color: #1976D2;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 18px 5px 10px 5px;
+            }
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 18px 10px;
+            }
+            .section, .payment-section {
+                padding: 18px 5px;
+            }
+            .payment-methods {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-title">
+                <i class="fas fa-clipboard-list"></i>
+                Reinscripción
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-title">
+                <i class="fas fa-money-check-alt"></i>
+                Pago de Reinscripción
+            </div>
+            <div class="total-section">
+                <span class="total-label">Monto Único a Pagar:</span>
+                <span class="total-value">$1,700</span>
+            </div>
+        </div>
+        <div class="payment-section">
+            <div class="section-title">
+                <i class="fas fa-credit-card"></i>
+                Selecciona el Método de Pago
+            </div>
+            <div class="payment-methods">
+                <div class="payment-method" data-method="bbva" onclick="seleccionarMetodoPago(this)">
+                    <div class="payment-icon"><i class="fas fa-university"></i></div>
+                    <h4>Pago en línea BBVA</h4>
+                    <p>Pago inmediato en portal bancario</p>
+                </div>
+                <div class="payment-method" data-method="deposito" onclick="seleccionarMetodoPago(this)">
+                    <div class="payment-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+                    <h4>Depósito físico</h4>
+                    <p>Genera referencia para pagar en ventanilla</p>
+                </div>
+            </div>
+            <button class="btn btn-primary" id="btnPagar" onclick="procesarPago()" style="margin-top: 20px; display: none;">
+                <i class="fas fa-credit-card"></i>
+                Continuar con el Pago
+            </button>
+        </div>
+        <div class="confirmation-section" id="confirmationSection">
+            <i class="fas fa-check-circle" style="font-size: 48px;"></i>
+            <div>¡Pago realizado exitosamente!<br>Tu reinscripción ha sido procesada.</div>
+        </div>
+        <div class="reference-section" id="referenceSection">
+            <i class="fas fa-file-invoice" style="font-size: 48px;"></i>
+            <div>Referencia de pago generada:</div>
+            <div id="referenciaPago" style="font-size: 24px; margin: 18px 0; font-weight: bold; letter-spacing: 2px;">---</div>
+            <div>Utiliza esta referencia para pagar en cualquier sucursal BBVA.<br>Guarda o imprime este comprobante.</div>
+            <button class="btn btn-primary" style="margin-top: 18px;" onclick="window.print()"><i class="fas fa-print"></i> Imprimir</button>
+        </div>
+        <div style="margin-top: 30px; text-align: center;">
+            <a href="sica_completo_v2.html" class="btn btn-secondary"><i class="fas fa-home"></i> Regresar al Menú Principal</a>
+        </div>
+    </div>
+    <script>
+        let metodoSeleccionado = null;
+        function mostrarMensaje(msg, tipo = 'info') {
+            const div = document.createElement('div');
+            div.style.cssText = 'margin:20px 0;padding:16px;border-radius:10px;text-align:center;font-weight:600;';
+            if (tipo === 'error') div.style.background = '#ffebee', div.style.color = '#c62828';
+            else if (tipo === 'exito') div.style.background = '#e8f5e8', div.style.color = '#2e7d32';
+            else div.style.background = '#e3f2fd', div.style.color = '#1976D2';
+            div.textContent = msg;
+            document.querySelector('.container').prepend(div);
+        }
+        const alumno = JSON.parse(localStorage.getItem('alumno'));
+        if (!alumno || !alumno.matricula) {
+            mostrarMensaje('Debes iniciar sesión para reinscribirte.', 'error');
+            setTimeout(() => { window.location.href = 'sica_completo_v2.html'; }, 1800);
+        }
+        function seleccionarMetodoPago(element) {
+            document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+            element.classList.add('selected');
+            metodoSeleccionado = element.dataset.method;
+            document.getElementById('btnPagar').style.display = 'flex';
+        }
+        function procesarPago() {
+            if (!metodoSeleccionado) {
+                mostrarMensaje('Selecciona un método de pago.', 'error');
+                return;
+            }
+            if (!alumno || !alumno.matricula) {
+                mostrarMensaje('Sesión inválida. Inicia sesión nuevamente.', 'error');
+                setTimeout(() => { window.location.href = 'sica_completo_v2.html'; }, 1800);
+                return;
+            }
+            fetch(`http://localhost:3001/api/reinscripcion/${alumno.matricula}`, { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        if (metodoSeleccionado === 'bbva') {
+                            document.getElementById('confirmationSection').style.display = 'block';
+                            document.getElementById('referenceSection').style.display = 'none';
+                            setTimeout(() => {
+                                document.getElementById('confirmationSection').style.display = 'none';
+                            }, 5000);
+                        } else if (metodoSeleccionado === 'deposito') {
+                            const referencia = 'BBVA-' + Math.floor(100000000 + Math.random() * 900000000);
+                            document.getElementById('referenciaPago').textContent = referencia;
+                            document.getElementById('referenceSection').style.display = 'block';
+                            document.getElementById('confirmationSection').style.display = 'none';
+                        }
+                    } else {
+                        mostrarMensaje(data.mensaje || 'No se pudo procesar la reinscripción.', 'error');
+                    }
+                })
+                .catch(() => mostrarMensaje('Error al conectar con el servidor. Intenta más tarde.', 'error'));
+        }
+    </script>
+</body>
+</html> 

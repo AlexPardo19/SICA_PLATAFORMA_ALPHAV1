@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SICA - Sistema Integral de Control Académico</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* === PÁGINA DE LOGIN === */
+        .pagina-login {
+            display: block;
+        }
+
+        .pagina-dashboard {
+            display: none;
+        }
+
+        /* Partículas de fondo animadas */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* Contenedor principal de login */
+        .contenedor-login {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Tarjeta de login */
+        .tarjeta-login {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            padding: 3rem;
+            width: 100%;
+            max-width: 450px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+            animation: slideInUp 0.8s ease;
+        }
+
+        .tarjeta-login::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #2c5530, #4CAF50, #81C784);
+        }
+
+        /* Header del login */
+        .header-login {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .logo-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 1.5rem;
+        }
+
+        .logo-login {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #2c5530, #4CAF50);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 10px 30px rgba(44, 85, 48, 0.3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .titulo-sistema {
+            font-size: 1.8rem;
+            color: #2c5530;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitulo-sistema {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        /* Formulario de login */
+        .formulario-login {
+            margin-bottom: 2rem;
+        }
+
+        .grupo-campo {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .etiqueta-campo {
+            display: block;
+            color: #2c5530;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .contenedor-campo {
+            position: relative;
+        }
+
+        .campo-entrada {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            background: white;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .campo-entrada:focus {
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+        .icono-campo {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-size: 1.1rem;
+            transition: color 0.3s ease;
+        }
+
+        .campo-entrada:focus + .icono-campo {
+            color: #4CAF50;
+        }
+
+        /* Botón mostrar/ocultar contraseña */
+        .toggle-password {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: color 0.3s ease;
+        }
+
+        .toggle-password:hover {
+            color: #4CAF50;
+        }
+
+        /* Enlace de recuperación */
+        .enlace-recuperacion {
+            text-align: right;
+            margin-bottom: 2rem;
+        }
+
+        .enlace-recuperacion a {
+            color: #2c5530;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .enlace-recuperacion a:hover {
+            color: #4CAF50;
+            text-decoration: underline;
+        }
+
+        /* Botón de login */
+        .boton-login {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #2c5530, #4CAF50);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .boton-login::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .boton-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(44, 85, 48, 0.3);
+        }
+
+        .boton-login:hover::before {
+            left: 100%;
+        }
+
+        .boton-login:active {
+            transform: translateY(0);
+        }
+
+        /* Footer */
+        .footer-login {
+            text-align: center;
+            color: #666;
+            font-size: 0.8rem;
+            border-top: 1px solid #e0e0e0;
+            padding-top: 1.5rem;
+        }
+
+        /* Modal de recuperación */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-contenido {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            animation: scaleIn 0.3s ease;
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .modal-header h2 {
+            color: #2c5530;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-header p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .botones-modal {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .boton-secundario {
+            flex: 1;
+            padding: 0.8rem;
+            background: #f5f5f5;
+            color: #666;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .boton-secundario:hover {
+            background: #e0e0e0;
+        }
+
+        .boton-primario {
+            flex: 1;
+            padding: 0.8rem;
+            background: linear-gradient(135deg, #2c5530, #4CAF50);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .boton-primario:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(44, 85, 48, 0.3);
+        }
+
+        /* Alertas */
+        .alerta {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        .alerta-error {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #f44336;
+        }
+
+        .alerta-exito {
+            background: #e8f5e8;
+            color: #2e7d32;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .alerta-info {
+            background: #e3f2fd;
+            color: #1976d2;
+            border-left: 4px solid #2196F3;
+        }
+
+        /* Estados de carga */
+        .cargando {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* === PÁGINA DE DASHBOARD === */
+        .contenedor-dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .barra-lateral {
+            width: 280px;
+            background: linear-gradient(180deg, #2c5530 0%, #1a3a1f 100%);
+            color: white;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .barra-lateral.mobile-hidden {
+            transform: translateX(-100%);
+        }
+
+        .barra-lateral::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.03)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.03)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.5;
+        }
+
+        .seccion-logo {
+            padding: 2rem 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-dashboard {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #4CAF50, #81C784);
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .nombre-universidad {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            line-height: 1.3;
+        }
+
+        .menu-navegacion {
+            padding: 1rem 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .item-navegacion {
+            margin: 0.5rem 0;
+            position: relative;
+        }
+
+        .enlace-navegacion {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .enlace-navegacion::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: #4CAF50;
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .enlace-navegacion:hover {
+            background: rgba(255, 255, 255, 0.1);
+            padding-left: 2rem;
+        }
+
+        .enlace-navegacion:hover::before {
+            transform: scaleY(1);
+        }
+
+        .icono-navegacion {
+            margin-right: 1rem;
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: #FF5722;
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .contenido-principal {
+            flex: 1;
+            background: #f8f9fa;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .boton-menu-mobile {
+            display: none;
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1001;
+            background: #2c5530;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .boton-menu-mobile:hover {
+            background: #4CAF50;
+            transform: scale(1.1);
+        }
+
+        .encabezado {
+            background: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .seccion-bienvenida {
+            flex: 1;
+        }
+
+        .titulo-bienvenida {
+            font-size: 1.8rem;
+            color: #2c5530;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .subtitulo-bienvenida {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .info-usuario {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .avatar-usuario {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .boton-logout {
+            background: #FF5722;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .boton-logout:hover {
+            background: #E64A19;
+            transform: translateY(-1px);
+        }
+
+        .area-contenido {
+            padding: 2rem;
+        }
+
+        .cuadricula-estadisticas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .tarjeta-estadistica {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tarjeta-estadistica::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4CAF50, #81C784);
+        }
+
+        .tarjeta-estadistica:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .encabezado-estadistica {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .titulo-estadistica {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .icono-estadistica {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .valor-estadistica {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2c5530;
+            margin-bottom: 0.5rem;
+        }
+
+        .descripcion-estadistica {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .seccion-documentos {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-top: 2rem;
+        }
+
+        .titulo-seccion {
+            font-size: 1.4rem;
+            color: #2c5530;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .cuadricula-documentos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        .tarjeta-documento {
+            padding: 1.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .tarjeta-documento:hover {
+            border-color: #4CAF50;
+            background: #f8f9fa;
+            transform: translateY(-2px);
+        }
+
+        .encabezado-documento {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .icono-documento {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .info-documento h3 {
+            color: #333;
+            font-size: 1.1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .estado-documento {
+            font-size: 0.8rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .estado-disponible { background: #e8f5e8; color: #2e7d32; }
+        .estado-pendiente { background: #fff3e0; color: #f57c00; }
+        .estado-procesando { background: #e3f2fd; color: #1976d2; }
+
+        /* Overlay para móvil */
+        .overlay-mobile {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        /* Animaciones */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tarjeta-estadistica, .tarjeta-documento {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .tarjeta-documento:nth-child(2) { animation-delay: 0.1s; }
+        .tarjeta-documento:nth-child(3) { animation-delay: 0.2s; }
+        .tarjeta-documento:nth-child(4) { animation-delay: 0.3s; }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .contenedor-dashboard {
+                margin: 0;
+                border-radius: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            /* Login responsive */
+            .contenedor-login {
+                padding: 1rem;
+            }
+
+            .tarjeta-login {
+                padding: 2rem;
+                margin: 1rem;
+            }
+
+            .titulo-sistema {
+                font-size: 1.5rem;
+            }
+
+            .logo-login {
+                width: 70px;
+                height: 70px;
+                font-size: 1.8rem;
+            }
+
+            .modal-contenido {
+                padding: 2rem;
+                margin: 1rem;
+            }
+
+            /* Dashboard responsive */
+            .contenedor-dashboard {
+                flex-direction: column;
+            }
+
+            .barra-lateral {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 280px;
+                height: 100vh;
+                z-index: 1000;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .barra-lateral.mobile-visible {
+                transform: translateX(0);
+            }
+
+            .overlay-mobile.active {
+                display: block;
+            }
+
+            .boton-menu-mobile {
+                display: block;
+            }
+
+            .contenido-principal {
+                width: 100%;
+            }
+
+            .encabezado {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+                padding: 1rem;
+                padding-top: 4rem;
+            }
+
+            .titulo-bienvenida {
+                font-size: 1.4rem;
+            }
+
+            .cuadricula-estadisticas {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .area-contenido {
+                padding: 1rem;
+            }
+
+            .seccion-documentos {
+                padding: 1.5rem;
+            }
+
+            .cuadricula-documentos {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tarjeta-login {
+                padding: 1.5rem;
+            }
+
+            .botones-modal {
+                flex-direction: column;
+            }
+
+            .logo-login {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+
+            .titulo-sistema {
+                font-size: 1.3rem;
+            }
+
+            .campo-entrada {
+                font-size: 16px; /* Previene zoom en iOS */
+            }
+
+            .valor-estadistica {
+                font-size: 1.8rem;
+            }
+
+            .encabezado-documento {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+            }
+        }
+
+        /* Estados activos */
+        .enlace-navegacion.activo {
+            background: rgba(255, 255, 255, 0.15);
+            border-left: 4px solid #4CAF50;
+        }
+
+        .enlace-navegacion.activo::before {
+            transform: scaleY(1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Partículas animadas -->
+    <div class="particles" id="particles"></div>
+
+    <!-- PÁGINA DE LOGIN -->
+    <div class="pagina-login" id="pagina-login">
+        <div class="contenedor-login">
+            <div class="tarjeta-login">
+                <div class="header-login">
+                    <div class="logo-container">
+                        <div class="logo-login">SICA</div>
+                    </div>
+                    <h1 class="titulo-sistema">Sistema Integral de Control Académico</h1>
+                    <p class="subtitulo-sistema">Universidad Politécnica de Francisco I. Madero</p>
+                </div>
+
+                <!-- Alertas -->
+                <div id="alerta-error" class="alerta alerta-error">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="mensaje-error"></span>
+                </div>
+
+                <div id="alerta-exito" class="alerta alerta-exito">
+                    <i class="fas fa-check-circle"></i>
+                    <span id="mensaje-exito"></span>
+                </div>
+
+                <div id="alerta-info" class="alerta alerta-info">
+                    <i class="fas fa-info-circle"></i>
+                    <span id="mensaje-info"></span>
+                </div>
+
+                <form class="formulario-login" id="formulario-login">
+                    <div class="grupo-campo">
+                        <label class="etiqueta-campo" for="matricula">Matrícula</label>
+                        <div class="contenedor-campo">
+                            <input 
+                                type="text" 
+                                id="matricula" 
+                                name="matricula" 
+                                class="campo-entrada" 
+                                placeholder="Ingresa tu matrícula de 10 dígitos"
+                                maxlength="10"
+                                pattern="[0-9]{10}"
+                                required
+                            >
+                            <i class="icono-campo fas fa-user"></i>
+                        </div>
+                    </div>
+
+                    <div class="grupo-campo">
+                        <label class="etiqueta-campo" for="password">Contraseña</label>
+                        <div class="contenedor-campo">
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password" 
+                                class="campo-entrada" 
+                                placeholder="Ingresa tu contraseña"
+                                minlength="6"
+                                required
+                            >
+                            <i class="icono-campo fas fa-lock"></i>
+                            <button type="button" class="toggle-password" id="toggle-password">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="enlace-recuperacion">
+                        <a href="#" id="enlace-recuperar">¿Olvidaste tu contraseña?</a>
+                    </div>
+
+                    <button type="submit" class="boton-login" id="boton-login">
+                        <span id="texto-boton">Iniciar Sesión</span>
+                    </button>
+                </form>
+
+                <div class="footer-login">
+                    <p>© 2025 Universidad Politécnica de Francisco I. Madero</p>
+                    <p>Todos los derechos reservados</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de recuperación de contraseña -->
+    <div id="modal-recuperacion" class="modal">
+        <div class="modal-contenido">
+            <div class="modal-header">
+                <h2><i class="fas fa-key"></i> Recuperar Contraseña</h2>
+                <p>Ingresa tu matrícula para recibir las instrucciones de recuperación en tu correo institucional</p>
+            </div>
+
+            <form id="formulario-recuperacion">
+                <div class="grupo-campo">
+                    <label class="etiqueta-campo" for="matricula-recuperacion">Matrícula</label>
+                    <div class="contenedor-campo">
+                        <input 
+                            type="text" 
+                            id="matricula-recuperacion" 
+                            name="matricula-recuperacion" 
+                            class="campo-entrada" 
+                            placeholder="Ingresa tu matrícula"
+                            maxlength="10"
+                            pattern="[0-9]{10}"
+                            required
+                        >
+                        <i class="icono-campo fas fa-user"></i>
+                    </div>
+                </div>
+
+                <p style="font-size: 0.85rem; color: #666; margin-bottom: 1.5rem;">
+                    <i class="fas fa-info-circle"></i>
+                    Se enviará un enlace de recuperación a tu correo institucional: <strong>matricula@upfim.edu.mx</strong>
+                </p>
+
+                <div class="botones-modal">
+                    <button type="button" class="boton-secundario" id="cancelar-recuperacion">Cancelar</button>
+                    <button type="submit" class="boton-primario" id="enviar-recuperacion">
+                        <span id="texto-recuperacion">Enviar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- PÁGINA DE DASHBOARD -->
+    <div class="pagina-dashboard" id="pagina-dashboard">
+        <!-- Botón de menú móvil -->
+        <button class="boton-menu-mobile" id="boton-menu-mobile">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Overlay para móvil -->
+        <div class="overlay-mobile" id="overlay-mobile"></div>
+
+        <div class="contenedor-dashboard">
+            <!-- Navegación de la barra lateral -->
+            <aside class="barra-lateral" id="barra-lateral">
+                <div class="seccion-logo">
+                    <div class="logo-dashboard">UPF</div>
+                    <div class="nombre-universidad">Universidad Politécnica de<br>Francisco I. Madero</div>
+                </div>
+                
+                <nav class="menu-navegacion">
+                    <div class="item-navegacion">
+                        <a href="#" class="enlace-navegacion activo" data-seccion="inicio">
+                            <i class="icono-navegacion fas fa-home"></i>
+                            <span>Inicio</span>
+                        </a>
+                    </div>
+                    
+                    <div class="item-navegacion">
+                        <a href="#" class="enlace-navegacion" data-seccion="boleta">
+                            <i class="icono-navegacion fas fa-file-alt"></i>
+                            <span>Boleta de Calificaciones</span>
+                        </a>
+                    </div>
+                    
+                    <div class="item-navegacion">
+                        <a href="#" class="enlace-navegacion" data-seccion="documentos">
+                            <i class="icono-navegacion fas fa-folder-open"></i>
+                            <span>Consulta de Documentos</span>
+                            <span class="nav-badge">6</span>
+                        </a>
+                    </div>
+                    
+                    <div class="item-navegacion">
+                        <a href="#" class="enlace-navegacion" data-seccion="kardex">
+                            <i class="icono-navegacion fas fa-graduation-cap"></i>
+                            <span>Kardex Académico</span>
+                        </a>
+                    </div>
+                    
+                    <div class="item-navegacion">
+                        <a href="#" class="enlace-navegacion" data-seccion="historial">
+                            <i class="icono-navegacion fas fa-history"></i>
+                            <span>Historial</span>
+                        </a>
+                    </div>
+                    
+                    <div class="item-navegacion">
+                        <a href="#" class="enlace-navegacion" data-seccion="recuperacion">
+                            <i class="icono-navegacion fas fa-redo-alt"></i>
+                            <span>Recuperación</span>
+                        </a>
+                    </div>
+                    
+                    <div class="item-navegacion">
+                        <a href="#" class="enlace-navegacion" data-seccion="reinscripcion">
+                            <i class="icono-navegacion fas fa-user-graduate"></i>
+                            <span>Reinscripción</span>
+                        </a>
+                    </div>
+                    
+                    <div class="item-navegacion">
+                        <a href="#" class="enlace-navegacion" data-seccion="beca">
+                            <i class="icono-navegacion fas fa-hand-holding-usd"></i>
+                            <span>Trámite de Beca</span>
+                        </a>
+                    </div>
+                    
+                    <div class="item-navegacion">
+                        <a href="#" class="enlace-navegacion" data-seccion="retorno">
+                            <i class="icono-navegacion fas fa-shield-alt"></i>
+                            <span>Retorno Seguro</span>
+                        </a>
+                    </div>
+                    
+                    <div class="item-navegacion">
+                        <a href="#" class="enlace-navegacion" data-seccion="password">
+                            <i class="icono-navegacion fas fa-key"></i>
+                            <span>Cambio de Contraseña</span>
+                        </a>
+                    </div>
+                    
+                    <div class="item-navegacion">
+                        <a href="#" class="enlace-navegacion" onclick="cerrarSesion()">
+                            <i class="icono-navegacion fas fa-sign-out-alt"></i>
+                            <span>Salir</span>
+                        </a>
+                    </div>
+                </nav>
+            </aside>
+
+            <!-- Contenido Principal -->
+            <main class="contenido-principal">
+                <header class="encabezado">
+                    <div class="seccion-bienvenida">
+                        <h1 class="titulo-bienvenida" id="titulo-bienvenida">¡Hola, bienvenido al SICA!</h1>
+                        <p class="subtitulo-bienvenida" id="subtitulo-bienvenida">Sistema Integral de Control Académico • Fecha de consulta: ${new Date().toLocaleDateString('es-MX', {day: '2-digit', month: '2-digit', year: 'numeric'})}</p>
+                    </div>
+                    <div class="info-usuario">
+                        <div class="avatar-usuario" id="avatar-usuario">U</div>
+                        <button class="boton-logout" onclick="cerrarSesion()">
+                            <i class="fas fa-sign-out-alt"></i> <span class="texto-logout">Salir</span>
+                        </button>
+                    </div>
+                </header>
+
+                <div class="area-contenido">
+                    <!-- Cuadrícula de Estadísticas -->
+                    <div class="cuadricula-estadisticas">
+                        <div class="tarjeta-estadistica">
+                            <div class="encabezado-estadistica">
+                                <span class="titulo-estadistica">Promedio General</span>
+                                <div class="icono-estadistica" style="background: linear-gradient(135deg, #4CAF50, #81C784);">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                            </div>
+                            <div class="valor-estadistica">8.7</div>
+                            <div class="descripcion-estadistica">Excelente rendimiento académico</div>
+                        </div>
+
+                        <div class="tarjeta-estadistica">
+                            <div class="encabezado-estadistica">
+                                <span class="titulo-estadistica">Materias Adeudadas</span>
+                                <div class="icono-estadistica" style="background: linear-gradient(135deg, #2196F3, #64B5F6);">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                            </div>
+                            <div class="valor-estadistica">5/9</div>
+                            <div class="descripcion-estadistica">De 72 materias totales</div>
+                        </div>
+
+                        <div class="tarjeta-estadistica">
+                            <div class="encabezado-estadistica">
+                                <span class="titulo-estadistica">Materias Aprobadas</span>
+                                <div class="icono-estadistica" style="background: linear-gradient(135deg, #FF9800, #FFB74D);">
+                                    <i class="fas fa-medal"></i>
+                                </div>
+                            </div>
+                            <div class="valor-estadistica">32</div>
+                            <div class="descripcion-estadistica">De 72 requeridas</div>
+                        </div>
+
+                        <div class="tarjeta-estadistica">
+                            <div class="encabezado-estadistica">
+                                <span class="titulo-estadistica">Cuatrimestre Actual</span>
+                                <div class="icono-estadistica" style="background: linear-gradient(135deg, #9C27B0, #BA68C8);">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                            </div>
+                            <div class="valor-estadistica">6°</div>
+                            <div class="descripcion-estadistica">Enero - Junio 2025</div>
+                        </div>
+                    </div>
+
+                    <!-- Sección de Documentos -->
+                    <div class="seccion-documentos">
+                        <h2 class="titulo-seccion">
+                            <i class="fas fa-folder-open"></i>
+                            Documentos Disponibles
+                        </h2>
+                        
+                        <div class="cuadricula-documentos">
+                            <div class="tarjeta-documento" onclick="manejarClicDocumento('boleta')">
+                                <div class="encabezado-documento">
+                                    <div class="icono-documento" style="background: linear-gradient(135deg, #4CAF50, #81C784);">
+                                        <i class="fas fa-file-alt"></i>
+                                    </div>
+                                    <div class="info-documento">
+                                        <h3>Boleta de Calificaciones</h3>
+                                        <span class="estado-documento estado-disponible">Disponible</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tarjeta-documento" onclick="manejarClicDocumento('kardex')">
+                                <div class="encabezado-documento">
+                                    <div class="icono-documento" style="background: linear-gradient(135deg, #2196F3, #64B5F6);">
+                                        <i class="fas fa-graduation-cap"></i>
+                                    </div>
+                                    <div class="info-documento">
+                                        <h3>Kardex Académico</h3>
+                                        <span class="estado-documento estado-disponible">Disponible</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tarjeta-documento" onclick="manejarClicDocumento('beca')">
+                                <div class="encabezado-documento">
+                                    <div class="icono-documento" style="background: linear-gradient(135deg, #FF9800, #FFB74D);">
+                                        <i class="fas fa-hand-holding-usd"></i>
+                                    </div>
+                                    <div class="info-documento">
+                                        <h3>Solicitud de Beca</h3>
+                                        <span class="estado-documento estado-pendiente">En proceso</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tarjeta-documento" onclick="manejarClicDocumento('reinscripcion')">
+                                <div class="encabezado-documento">
+                                    <div class="icono-documento" style="background: linear-gradient(135deg, #9C27B0, #BA68C8);">
+                                        <i class="fas fa-user-graduate"></i>
+                                    </div>
+                                    <div class="info-documento">
+                                        <h3>Comprobante de Reinscripción</h3>
+                                        <span class="estado-documento estado-disponible">Disponible</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tarjeta-documento" onclick="manejarClicDocumento('recuperacion')">
+                                <div class="encabezado-documento">
+                                    <div class="icono-documento" style="background: linear-gradient(135deg, #F44336, #EF5350);">
+                                        <i class="fas fa-redo-alt"></i>
+                                    </div>
+                                    <div class="info-documento">
+                                        <h3>Solicitud de Recuperación</h3>
+                                        <span class="estado-documento estado-procesando">Procesando</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tarjeta-documento" onclick="manejarClicDocumento('constancia')">
+                                <div class="encabezado-documento">
+                                    <div class="icono-documento" style="background: linear-gradient(135deg, #607D8B, #90A4AE);">
+                                        <i class="fas fa-certificate"></i>
+                                    </div>
+                                    <div class="info-documento">
+                                        <h3>Constancia de Estudios</h3>
+                                        <span class="estado-documento estado-disponible">Disponible</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        const paginaLogin = document.getElementById('pagina-login');
+        const paginaDashboard = document.getElementById('pagina-dashboard');
+        const formularioLogin = document.getElementById('formulario-login');
+        const modalRecuperacion = document.getElementById('modal-recuperacion');
+        const formularioRecuperacion = document.getElementById('formulario-recuperacion');
+        const togglePassword = document.getElementById('toggle-password');
+        const passwordField = document.getElementById('password');
+        const botonMenuMobile = document.getElementById('boton-menu-mobile');
+        const barraLateral = document.getElementById('barra-lateral');
+        const overlayMobile = document.getElementById('overlay-mobile');
+
+        // Credenciales de prueba
+        const usuariosValidos = {
+            '2319039043': { password: '1234567890', nombre: 'ALEXIS RAYMUNDO' },
+            '2319039044': { password: 'pass123456', nombre: 'MARIA GONZALEZ' },
+            '2319039045': { password: 'student2025', nombre: 'JUAN PEREZ' }
+        };
+
+        // Generar partículas animadas
+        function generarParticulas() {
+            const contenedorParticulas = document.getElementById('particles');
+            const numParticulas = window.innerWidth < 768 ? 10 : 20;
+
+            contenedorParticulas.innerHTML = '';
+
+            for (let i = 0; i < numParticulas; i++) {
+                const particula = document.createElement('div');
+                particula.className = 'particle';
+                
+                const tamaño = Math.random() * 4 + 2;
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const duracion = Math.random() * 3 + 4;
+                const retraso = Math.random() * 2;
+
+                particula.style.cssText = `
+                    width: ${tamaño}px;
+                    height: ${tamaño}px;
+                    left: ${posX}%;
+                    top: ${posY}%;
+                    animation-duration: ${duracion}s;
+                    animation-delay: ${retraso}s;
+                `;
+
+                contenedorParticulas.appendChild(particula);
+            }
+        }
+
+        // Mostrar/ocultar contraseña
+        togglePassword.addEventListener('click', function() {
+            const tipo = passwordField.type === 'password' ? 'text' : 'password';
+            passwordField.type = tipo;
+            
+            const icono = this.querySelector('i');
+            if (tipo === 'text') {
+                icono.classList.remove('fa-eye');
+                icono.classList.add('fa-eye-slash');
+            } else {
+                icono.classList.remove('fa-eye-slash');
+                icono.classList.add('fa-eye');
+            }
+        });
+
+        // Validación en tiempo real de matrícula
+        function validarMatricula(input) {
+            input.addEventListener('input', function() {
+                this.value = this.value.replace(/[^0-9]/g, '');
+                if (this.value.length > 10) {
+                    this.value = this.value.slice(0, 10);
+                }
+            });
+        }
+
+        validarMatricula(document.getElementById('matricula'));
+        validarMatricula(document.getElementById('matricula-recuperacion'));
+
+        // Funciones de alerta
+        function mostrarAlerta(tipo, mensaje) {
+            const alerta = document.getElementById(`alerta-${tipo}`);
+            const mensajeSpan = document.getElementById(`mensaje-${tipo}`);
+            
+            mensajeSpan.textContent = mensaje;
+            alerta.style.display = 'block';
+            
+            setTimeout(() => {
+                alerta.style.display = 'none';
+            }, 5000);
+        }
+
+        function ocultarAlertas() {
+            document.querySelectorAll('.alerta').forEach(alerta => {
+                alerta.style.display = 'none';
+            });
+        }
+
+        // Manejo del formulario de login
+        formularioLogin.addEventListener('submit', function(e) {
+            e.preventDefault();
+            ocultarAlertas();
+
+            const matricula = document.getElementById('matricula').value;
+            const password = document.getElementById('password').value;
+            const botonLogin = document.getElementById('boton-login');
+            const textoBoton = document.getElementById('texto-boton');
+
+            // Validaciones
+            if (matricula.length !== 10) {
+                mostrarAlerta('error', 'La matrícula debe tener exactamente 10 dígitos');
+                return;
+            }
+
+            if (password.length < 6) {
+                mostrarAlerta('error', 'La contraseña debe tener al menos 6 caracteres');
+                return;
+            }
+
+            // Simular proceso de autenticación
+            botonLogin.classList.add('cargando');
+            textoBoton.innerHTML = '<span class="spinner"></span>Verificando...';
+
+            setTimeout(() => {
+                if (usuariosValidos[matricula] && usuariosValidos[matricula].password === password) {
+                    mostrarAlerta('exito', 'Acceso autorizado. Redirigiendo...');
+                    
+                    setTimeout(() => {
+                        cargarDashboard(matricula, usuariosValidos[matricula].nombre);
+                    }, 1500);
+                } else {
+                    mostrarAlerta('error', 'Matrícula o contraseña incorrectos');
+                    botonLogin.classList.remove('cargando');
+                    textoBoton.innerHTML = 'Iniciar Sesión';
+                }
+            }, 2000);
+        });
+
+        // Modal de recuperación
+        document.getElementById('enlace-recuperar').addEventListener('click', function(e) {
+            e.preventDefault();
+            modalRecuperacion.style.display = 'flex';
+        });
+
+        document.getElementById('cancelar-recuperacion').addEventListener('click', function() {
+            modalRecuperacion.style.display = 'none';
+            document.getElementById('formulario-recuperacion').reset();
+        });
+
+        // Cerrar modal al hacer clic fuera
+        modalRecuperacion.addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.style.display = 'none';
+                document.getElementById('formulario-recuperacion').reset();
+            }
+        });
+
+        // Formulario de recuperación
+        formularioRecuperacion.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const matriculaRecuperacion = document.getElementById('matricula-recuperacion').value;
+            const botonEnviar = document.getElementById('enviar-recuperacion');
+            const textoRecuperacion = document.getElementById('texto-recuperacion');
+
+            if (matriculaRecuperacion.length !== 10) {
+                mostrarAlerta('error', 'La matrícula debe tener exactamente 10 dígitos');
+                return;
+            }
+
+            botonEnviar.classList.add('cargando');
+            textoRecuperacion.innerHTML = '<span class="spinner"></span>Enviando...';
+
+            setTimeout(() => {
+                if (usuariosValidos[matriculaRecuperacion]) {
+                    const correoEstudiante = `${matriculaRecuperacion}@upfim.edu.mx`;
+                    modalRecuperacion.style.display = 'none';
+                    mostrarAlerta('exito', `Se han enviado las instrucciones de recuperación a ${correoEstudiante}`);
+                } else {
+                    mostrarAlerta('error', 'La matrícula no está registrada en el sistema');
+                }
+
+                botonEnviar.classList.remove('cargando');
+                textoRecuperacion.innerHTML = 'Enviar';
+                formularioRecuperacion.reset();
+            }, 2000);
+        });
+
+        // Función para cargar el dashboard
+        function cargarDashboard(matricula, nombre) {
+            // Ocultar página de login y mostrar dashboard
+            paginaLogin.style.display = 'none';
+            paginaDashboard.style.display = 'block';
+
+            // Actualizar información del usuario
+            document.getElementById('titulo-bienvenida').textContent = `¡Hola ${nombre}, bienvenido al SICA!`;
+            document.getElementById('avatar-usuario').textContent = nombre.split(' ').map(n => n[0]).join('');
+
+            // Regenerar partículas para el dashboard
+            setTimeout(() => {
+                generarParticulas();
+            }, 100);
+        }
+
+        // Función para cerrar sesión
+        function cerrarSesion() {
+            if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
+                paginaDashboard.style.display = 'none';
+                paginaLogin.style.display = 'block';
+                
+                // Limpiar formulario
+                document.getElementById('formulario-login').reset();
+                ocultarAlertas();
+                
+                // Regenerar partículas para login
+                setTimeout(() => {
+                    generarParticulas();
+                }, 100);
+            }
+        }
+
+        // Manejo del menú móvil
+        botonMenuMobile.addEventListener('click', function() {
+            barraLateral.classList.toggle('mobile-visible');
+            overlayMobile.classList.toggle('active');
+        });
+
+        overlayMobile.addEventListener('click', function() {
+            barraLateral.classList.remove('mobile-visible');
+            overlayMobile.classList.remove('active');
+        });
+
+        // Navegación
+        document.querySelectorAll('.enlace-navegacion').forEach(enlace => {
+            enlace.addEventListener('click', function(e) {
+                if (this.onclick) return; // Skip si tiene onclick (como cerrar sesión)
+                
+                e.preventDefault();
+                
+                // Remover clase activa de todos los enlaces
+                document.querySelectorAll('.enlace-navegacion').forEach(el => {
+                    el.classList.remove('activo');
+                });
+                
+                // Añadir clase activa al enlace clickeado
+                this.classList.add('activo');
+                
+                // Cerrar menú móvil si está abierto
+                if (window.innerWidth <= 768) {
+                    barraLateral.classList.remove('mobile-visible');
+                    overlayMobile.classList.remove('active');
+                }
+                
+                // Aquí podrías añadir lógica para cambiar el contenido según la sección
+                const seccion = this.dataset.seccion;
+                console.log('Navegando a:', seccion);
+            });
+        });
+
+        // Función para manejar el clic en un documento
+        function manejarClicDocumento(tipoDocumento) {
+            const mensajes = {
+                'boleta': 'Generando boleta de calificaciones...',
+                'kardex': 'Preparando kardex académico...',
+                'beca': 'Revisando estado de solicitud de beca...',
+                'reinscripcion': 'Descargando comprobante de reinscripción...',
+                'recuperacion': 'Verificando solicitud de recuperación...',
+                'constancia': 'Generando constancia de estudios...'
+            };
+
+            // Crear notificación
+            const notificacion = document.createElement('div');
+            notificacion.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #4CAF50, #81C784);
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 12px;
+                box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+                z-index: 1001;
+                animation: slideInRight 0.3s ease;
+                font-size: 0.9rem;
+                max-width: 300px;
+            `;
+            notificacion.innerHTML = `
+                <i class="fas fa-check-circle" style="margin-right: 0.5rem;"></i>
+                ${mensajes[tipoDocumento] || 'Procesando solicitud...'}
+            `;
+
+            document.body.appendChild(notificacion);
+
+            // Eliminar la notificación después de 3 segundos
+            setTimeout(() => {
+                notificacion.style.animation = 'slideOutRight 0.3s ease';
+                setTimeout(() => {
+                    if (notificacion.parentNode) {
+                        notificacion.remove();
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Agregar animaciones de notificación
+        const estiloAnimacionNotificacion = document.createElement('style');
+        estiloAnimacionNotificacion.textContent = `
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOutRight {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(estiloAnimacionNotificacion);
+
+        // Efectos de hover para la navegación
+        document.querySelectorAll('.enlace-navegacion').forEach(enlace => {
+            enlace.addEventListener('mouseenter', function() {
+                if (!this.classList.contains('activo')) {
+                    this.style.transform = 'translateX(5px)';
+                }
+            });
+            
+            enlace.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateX(0)';
+            });
+        });
+
+        // Simular actualizaciones en tiempo real
+        setInterval(() => {
+            const insignias = document.querySelectorAll('.nav-badge');
+            insignias.forEach(insignia => {
+                const valorActual = parseInt(insignia.textContent);
+                if (Math.random() > 0.95) { // 5% de probabilidad de actualizar
+                    insignia.textContent = Math.max(0, valorActual + (Math.random() > 0.5 ? 1 : -1));
+                }
+            });
+        }, 15000);
+
+        // Manejar cambio de tamaño de ventana
+        window.addEventListener('resize', function() {
+            generarParticulas();
+            
+            // Cerrar menú móvil si se redimensiona a desktop
+            if (window.innerWidth > 768) {
+                barraLateral.classList.remove('mobile-visible');
+                overlayMobile.classList.remove('active');
+            }
+        });
+
+        // Mejorar el texto del botón logout en móvil
+        function actualizarTextoLogout() {
+            const textoLogout = document.querySelector('.texto-logout');
+            if (window.innerWidth <= 480) {
+                textoLogout.style.display = 'none';
+            } else {
+                textoLogout.style.display = 'inline';
+            }
+        }
+
+        // Prevenir zoom en iOS en inputs
+        document.addEventListener('touchstart', function() {}, {passive: true});
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            generarParticulas();
+            actualizarTextoLogout();
+            
+            // Verificar si hay una sesión guardada (opcional)
+            // const sesionGuardada = localStorage.getItem('usuarioSICA');
+            // if (sesionGuardada) {
+            //     const usuario = JSON.parse(sesionGuardada);
+            //     cargarDashboard(usuario.matricula, usuario.nombre);
+            // }
+        });
+
+        // Event listener para resize
+        window.addEventListener('resize', function() {
+            actualizarTextoLogout();
+        });
+
+        // Mejorar la accesibilidad con teclado
+        document.addEventListener('keydown', function(e) {
+            // Cerrar modal con Escape
+            if (e.key === 'Escape') {
+                if (modalRecuperacion.style.display === 'flex') {
+                    modalRecuperacion.style.display = 'none';
+                    document.getElementById('formulario-recuperacion').reset();
+                }
+                
+                // Cerrar menú móvil con Escape
+                if (barraLateral.classList.contains('mobile-visible')) {
+                    barraLateral.classList.remove('mobile-visible');
+                    overlayMobile.classList.remove('active');
+                }
+            }
+            
+            // Navegación con teclas de flecha en el menú
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                const enlaces = document.querySelectorAll('.enlace-navegacion');
+                const enlaceActivo = document.querySelector('.enlace-navegacion.activo');
+                let indiceActivo = Array.from(enlaces).indexOf(enlaceActivo);
+                
+                if (e.key === 'ArrowDown') {
+                    indiceActivo = (indiceActivo + 1) % enlaces.length;
+                } else {
+                    indiceActivo = (indiceActivo - 1 + enlaces.length) % enlaces.length;
+                }
+                
+                enlaces[indiceActivo].focus();
+            }
+        });
+
+        // Añadir indicador de carga global
+        function mostrarCargaGlobal(mensaje = 'Cargando...') {
+            const cargaGlobal = document.createElement('div');
+            cargaGlobal.id = 'carga-global';
+            cargaGlobal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(255, 255, 255, 0.9);
+                backdrop-filter: blur(5px);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                z-index: 9999;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            `;
+            
+            cargaGlobal.innerHTML = `
+                <div style="
+                    width: 60px;
+                    height: 60px;
+                    border: 4px solid #e0e0e0;
+                    border-top: 4px solid #4CAF50;
+                    border-radius: 50%;
+                    animation: spin 1s linear infinite;
+                    margin-bottom: 1rem;
+                "></div>
+                <p style="color: #2c5530; font-size: 1.1rem; font-weight: 500;">${mensaje}</p>
+            `;
+            
+            document.body.appendChild(cargaGlobal);
+        }
+
+        function ocultarCargaGlobal() {
+            const cargaGlobal = document.getElementById('carga-global');
+            if (cargaGlobal) {
+                cargaGlobal.remove();
+            }
+        }
+
+        // Añadir funcionalidad de conexión offline/online
+        function manejarEstadoConexion() {
+            const estadoConexion = navigator.onLine ? 'online' : 'offline';
+            
+            if (estadoConexion === 'offline') {
+                const notificacionOffline = document.createElement('div');
+                notificacionOffline.id = 'notificacion-offline';
+                notificacionOffline.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    background: #FF5722;
+                    color: white;
+                    padding: 0.8rem;
+                    text-align: center;
+                    z-index: 1002;
+                    font-size: 0.9rem;
+                    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+                `;
+                notificacionOffline.innerHTML = `
+                    <i class="fas fa-wifi" style="margin-right: 0.5rem;"></i>
+                    Sin conexión a internet. Algunas funciones pueden no estar disponibles.
+                `;
+                document.body.appendChild(notificacionOffline);
+            } else {
+                const notificacionOffline = document.getElementById('notificacion-offline');
+                if (notificacionOffline) {
+                    notificacionOffline.remove();
+                }
+            }
+        }
+
+        // Event listeners para estado de conexión
+        window.addEventListener('online', manejarEstadoConexion);
+        window.addEventListener('offline', manejarEstadoConexion);
+
+        // Verificar estado inicial de conexión
+        manejarEstadoConexion();
+
+        // Funciones adicionales para mejorar la experiencia móvil
+        
+        // Prevenir comportamiento de pull-to-refresh en móvil
+        document.addEventListener('touchstart', function(e) {
+            if (e.touches.length !== 1) return;
+            
+            const touch = e.touches[0];
+            if (touch.clientY > 0) return;
+            
+            e.preventDefault();
+        }, {passive: false});
+
+        // Smooth scroll para navegación interna
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Optimización de rendimiento para dispositivos móviles
+        if (window.innerWidth <= 768) {
+            // Reducir la frecuencia de actualización de animaciones en móvil
+            document.querySelectorAll('.particle').forEach(particle => {
+                particle.style.animationDuration = parseFloat(particle.style.animationDuration) * 1.5 + 's';
+            });
+        }
+
+        // Función para validar formularios de manera más robusta
+        function validarFormulario(formulario) {
+            const campos = formulario.querySelectorAll('input[required]');
+            let esValido = true;
+            
+            campos.forEach(campo => {
+                if (!campo.value.trim()) {
+                    campo.style.borderColor = '#f44336';
+                    esValido = false;
+                } else {
+                    campo.style.borderColor = '#e0e0e0';
+                }
+            });
+            
+            return esValido;
+        }
+
+        // Añadir validación visual a los campos
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('blur', function() {
+                if (this.hasAttribute('required') && !this.value.trim()) {
+                    this.style.borderColor = '#f44336';
+                } else {
+                    this.style.borderColor = '#e0e0e0';
+                }
+            });
+            
+            input.addEventListener('input', function() {
+                if (this.style.borderColor === 'rgb(244, 67, 54)' && this.value.trim()) {
+                    this.style.borderColor = '#4CAF50';
+                }
+            });
+        });
+
+        // Función para formatear fechas de manera consistente
+        function formatearFecha(fecha) {
+            return new Date(fecha).toLocaleDateString('es-MX', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+        }
+
+        // Actualizar fecha en tiempo real
+        setInterval(() => {
+            const subtitulo = document.getElementById('subtitulo-bienvenida');
+            if (subtitulo && paginaDashboard.style.display === 'block') {
+                const fechaActual = formatearFecha(new Date());
+                subtitulo.textContent = `Sistema Integral de Control Académico • Fecha de consulta: ${fechaActual}`;
+            }
+        }, 60000); // Actualizar cada minuto
+
+        // Función para manejar errores de JavaScript
+        window.addEventListener('error', function(e) {
+            console.error('Error capturado:', e.error);
+            
+            // Mostrar mensaje de error amigable para el usuario
+            const errorNotificacion = document.createElement('div');
+            errorNotificacion.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: #f44336;
+                color: white;
+                padding: 1rem;
+                border-radius: 8px;
+                z-index: 1001;
+                max-width: 300px;
+                font-size: 0.9rem;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            `;
+            errorNotificacion.innerHTML = `
+                <i class="fas fa-exclamation-triangle" style="margin-right: 0.5rem;"></i>
+                Ha ocurrido un error inesperado. Por favor, recarga la página.
+            `;
+            
+            document.body.appendChild(errorNotificacion);
+            
+            setTimeout(() => {
+                if (errorNotificacion.parentNode) {
+                    errorNotificacion.remove();
+                }
+            }, 5000);
+        });
+
+        // Inicializar todo cuando el DOM esté listo
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() {
+                generarParticulas();
+                actualizarTextoLogout();
+            });
+        } else {
+            generarParticulas();
+            actualizarTextoLogout();
+        }
+
+        // Mensaje de bienvenida para desarrolladores
+        console.log(`
+        
+        🔒 Credenciales de prueba:
+           - Matrícula: 2319039043, Contraseña: 1234567890
+           - Matrícula: 2319039044, Contraseña: pass123456
+           - Matrícula: 2319039045, Contraseña: student2025
+        
+        
+        `);
+    </script>
+</body>
+</html>
+            

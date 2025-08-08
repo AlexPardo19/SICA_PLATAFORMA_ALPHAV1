@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SICA - Consulta de Documentos</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            padding: 40px 30px 30px 30px;
+        }
+        .header {
+            background: linear-gradient(180deg, #2c5530 0%, #1a3a1f 100%);
+            color: white;
+            padding: 24px 30px;
+            border-radius: 16px 16px 0 0;
+            margin: -40px -30px 30px -30px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .header-title {
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .documents-section {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 30px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        .documents-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #2c5530;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .documents-list {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 14px 10px;
+            text-align: left;
+        }
+        th {
+            background: #e3f2fd;
+            color: #1976D2;
+            font-weight: 700;
+            border-bottom: 2px solid #2196F3;
+        }
+        tr:not(:last-child) td {
+            border-bottom: 1px solid #e9ecef;
+        }
+        .status {
+            font-weight: 600;
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-size: 14px;
+            display: inline-block;
+        }
+        .status-listo {
+            background: #e8f5e8;
+            color: #2e7d32;
+            border: 1px solid #4CAF50;
+        }
+        .status-pendiente {
+            background: #fff3e0;
+            color: #ff9800;
+            border: 1px solid #ff9800;
+        }
+        .status-rechazado {
+            background: #ffebee;
+            color: #d32f2f;
+            border: 1px solid #d32f2f;
+        }
+        .action-btn {
+            background: linear-gradient(135deg, #4CAF50, #81C784);
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.15);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(76, 175, 80, 0.2);
+        }
+        .upload-section {
+            margin-top: 30px;
+            background: #e3f2fd;
+            border-radius: 12px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .upload-label {
+            font-weight: 600;
+            color: #1976D2;
+        }
+        .upload-input {
+            border: 1px solid #2196F3;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 15px;
+        }
+        @media (max-width: 700px) {
+            .container {
+                padding: 18px 5px 10px 5px;
+            }
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 18px 10px;
+            }
+            .documents-section {
+                padding: 18px 5px;
+            }
+            .upload-section {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-title">
+                <i class="fas fa-folder-open"></i>
+                Consulta de Documentos
+            </div>
+        </div>
+        <div class="documents-section">
+            <div class="documents-title">
+                <i class="fas fa-file-alt"></i>
+                Documentos Disponibles
+            </div>
+            <table class="documents-list" id="tablaDocumentos">
+                <thead>
+                    <tr>
+                        <th>Documento</th>
+                        <th>Estado</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Ejemplo de documentos, reemplazar por datos reales desde backend -->
+                    <tr>
+                        <td>Constancia de Estudios</td>
+                        <td><span class="status status-listo">Listo</span></td>
+                        <td><button class="action-btn" onclick="descargarDocumento('constancia')"><i class="fas fa-download"></i> Descargar</button></td>
+                    </tr>
+                    <tr>
+                        <td>Comprobante de Pago</td>
+                        <td><span class="status status-listo">Listo</span></td>
+                        <td><button class="action-btn" onclick="descargarDocumento('comprobante')"><i class="fas fa-download"></i> Descargar</button></td>
+                    </tr>
+                    <tr>
+                        <td>INE Alumno</td>
+                        <td><span class="status status-pendiente">Pendiente</span></td>
+                        <td><button class="action-btn" onclick="subirDocumento('ine')"><i class="fas fa-upload"></i> Subir</button></td>
+                    </tr>
+                    <tr>
+                        <td>CURP Alumno</td>
+                        <td><span class="status status-rechazado">Rechazado</span></td>
+                        <td><button class="action-btn" onclick="subirDocumento('curp')"><i class="fas fa-upload"></i> Subir</button></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="upload-section">
+                <span class="upload-label"><i class="fas fa-upload"></i> Subir nuevo documento:</span>
+                <input type="file" class="upload-input" id="inputDocumento">
+                <button class="action-btn" onclick="subirNuevoDocumento()"><i class="fas fa-upload"></i> Subir</button>
+            </div>
+        </div>
+    </div>
+    <div style="margin-top: 30px; text-align: center;">
+        <a href="sica_completo_v2.html" class="action-btn" style="background: #f8f9fa; color: #1976D2; border: 2px solid #2196F3;"><i class="fas fa-home"></i> Regresar al Menú Principal</a>
+    </div>
+    <script>
+        function mostrarMensaje(msg, tipo = 'info') {
+            const div = document.createElement('div');
+            div.style.cssText = 'margin:20px 0;padding:16px;border-radius:10px;text-align:center;font-weight:600;';
+            if (tipo === 'error') div.style.background = '#ffebee', div.style.color = '#c62828';
+            else if (tipo === 'exito') div.style.background = '#e8f5e8', div.style.color = '#2e7d32';
+            else div.style.background = '#e3f2fd', div.style.color = '#1976D2';
+            div.textContent = msg;
+            document.querySelector('.container').prepend(div);
+        }
+        const alumno = JSON.parse(localStorage.getItem('alumno'));
+        if (!alumno || !alumno.matricula) {
+            mostrarMensaje('Debes iniciar sesión para consultar tus documentos.', 'error');
+            setTimeout(() => { window.location.href = 'sica_completo_v2.html'; }, 1800);
+        } else {
+            fetch(`http://localhost:3001/api/documentos/${alumno.matricula}`)
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.querySelector('#tablaDocumentos tbody');
+                    tbody.innerHTML = '';
+                    if (!Array.isArray(data) || data.length === 0) {
+                        mostrarMensaje('No hay documentos registrados para tu matrícula.', 'error');
+                        return;
+                    }
+                    data.forEach(doc => {
+                        tbody.innerHTML += `<tr>
+                            <td>${doc.tipo}</td>
+                            <td><span class="status status-${doc.estado.toLowerCase()}">${doc.estado}</span></td>
+                            <td>${doc.estado === 'Listo' && doc.url ? `<a class='action-btn' href='${doc.url}' target='_blank'><i class='fas fa-download'></i> Descargar</a>` : `<button class='action-btn' onclick='subirDocumento("${doc.tipo}")'><i class='fas fa-upload'></i> Subir</button>`}</td>
+                        </tr>`;
+                    });
+                })
+                .catch(() => mostrarMensaje('Error al conectar con el servidor. Intenta más tarde.', 'error'));
+        }
+        function subirDocumento(tipo) {
+            mostrarMensaje('Funcionalidad de subida de documento en desarrollo.', 'info');
+        }
+        function subirNuevoDocumento() {
+            const input = document.getElementById('inputDocumento');
+            if (!input.files.length) {
+                mostrarMensaje('Selecciona un archivo para subir.', 'error');
+                return;
+            }
+            mostrarMensaje('Subida de documentos en desarrollo.', 'info');
+        }
+    </script>
+</body>
+</html> 

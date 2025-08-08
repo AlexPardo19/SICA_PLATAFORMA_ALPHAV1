@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SICA - Recuperación de Materias</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: linear-gradient(180deg, #2c5530 0%, #1a3a1f 100%);
+            color: white;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-20px, -20px) rotate(180deg); }
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateX(-2px);
+        }
+
+        .header-info h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header-info p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #4CAF50, #81C784);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #2c5530;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 25px;
+            background: linear-gradient(to bottom, #4CAF50, #81C784);
+            border-radius: 2px;
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .subject-card {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .subject-card.selected {
+            border-color: #4CAF50;
+            background: linear-gradient(135deg, #e8f5e8 0%, #f1f8e9 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.2);
+        }
+
+        .subject-card:hover {
+            border-color: #81C784;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .subject-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .subject-info h3 {
+            font-size: 18px;
+            color: #2c5530;
+            margin-bottom: 5px;
+        }
+
+        .subject-code {
+            font-size: 14px;
+            color: #666;
+            background: #e9ecef;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .subject-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .cost-badge {
+            background: linear-gradient(135deg, #FF5722, #FF7043);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 16px;
+            box-shadow: 0 4px 12px rgba(255, 87, 34, 0.3);
+        }
+
+        .checkbox-custom {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .subject-card.selected .checkbox-custom {
+            background: #4CAF50;
+            border-color: #4CAF50;
+            color: white;
+        }
+
+        .selection-summary {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border: 2px solid #2196F3;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 30px 0;
+        }
+
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .summary-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1976D2;
+        }
+
+        .total-cost {
+            font-size: 24px;
+            font-weight: 700;
+            color: #FF5722;
+        }
+
+        .selected-subjects {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .selected-subject-tag {
+            background: white;
+            border: 1px solid #2196F3;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 14px;
+            color: #1976D2;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .payment-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e8f5e8 100%);
+            border: 2px solid #4CAF50;
+            border-radius: 16px;
+            padding: 30px;
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .payment-method {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .payment-method:hover {
+            border-color: #4CAF50;
+            transform: translateY(-2px);
+        }
+
+        .payment-method.selected {
+            border-color: #4CAF50;
+            background: linear-gradient(135deg, #e8f5e8 0%, #f1f8e9 100%);
+        }
+
+        .payment-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #4CAF50;
+        }
+
+        .payment-form {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            border: 1px solid #e9ecef;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c5530;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4CAF50, #81C784);
+            color: white;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #666;
+            border: 2px solid #e9ecef;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+            border-color: #ddd;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-info {
+            background: #e3f2fd;
+            border: 1px solid #2196F3;
+            color: #1976D2;
+        }
+
+        .alert-success {
+            background: #e8f5e8;
+            border: 1px solid #4CAF50;
+            color: #2e7d32;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-icon {
+            font-size: 48px;
+            color: #4CAF50;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .subjects-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .payment-methods {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <button class="back-btn" onclick="goBack()">
+                        <i class="fas fa-arrow-left"></i>
+                        Regresar
+                    </button>
+                    <div class="header-info">
+                        <h1>Recuperación de Materias</h1>
+                        <p>Selecciona las materias que deseas recuperar</p>
+                    </div>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar">AR</div>
+                    <div>
+                        <div style="font-weight: 600;">ALEXIS RAYMUNDO</div>
+                        <div style="opacity: 0.8; font-size: 14px;">ID: 2021030123</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <strong>Información importante:</strong> Puedes seleccionar las  materias para recuperación en este período. 
+                    El pago debe realizarse antes del <strong>15 de julio de 2025</strong>.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-book"></i>
+                    Materias Disponibles para Recuperación
+                </h2>
+                
+                <div class="subjects-grid" id="subjectsGrid">
+                    <div class="subject-card" data-subject="calculo" data-cost="79">
+                        <div class="subject-header">
+                            <div class="subject-info">
+                                <h3>Cálculo Diferencial</h3>
+                                <span class="subject-code">MAT301</span>
+                            </div>
+                            <div class="cost-badge">$79</div>
+                        </div>
+                        <div class="subject-details">
+                            <div class="detail-item">
+                                <i class="fas fa-calendar"></i>
+                                <span>Cuatrimestre: 3°</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-clock"></i>
+                                <span>Duración: 1 dia</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-user"></i>
+                                <span>Prof. García López</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-star"></i>
+                                <span>Créditos: 8</span>
+                            </div>
+                        </div>
+                        <div class="checkbox-custom">
+                            <i class="fas fa-check"></i>
+                        </div>
+                    </div>
+
+                    <div class="subject-card" data-subject="fisica" data-cost="79">
+                        <div class="subject-header">
+                            <div class="subject-info">
+                                <h3>Física </h3>
+                                <span class="subject-code">FIS201</span>
+                            </div>
+                            <div class="cost-badge">$79</div>
+                        </div>
+                        <div class="subject-details">
+                            <div class="detail-item">
+                                <i class="fas fa-calendar"></i>
+                                <span>Cuatrimestre: 2°</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-clock"></i>
+                                <span>Duración: 1 dia</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-user"></i>
+                                <span>Prof. Martínez Ruiz</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-star"></i>
+                                <span>Créditos: 6</span>
+                            </div>
+                        </div>
+                        <div class="checkbox-custom">
+                            <i class="fas fa-check"></i>
+                        </div>
+                    </div>
+
+                    <div class="subject-card" data-subject="algoritmos" data-cost="72">
+                        <div class="subject-header">
+                            <div class="subject-info">
+                                <h3>Análisis de Algoritmos</h3>
+                                <span class="subject-code">ALA404</span>
+                            </div>
+                            <div class="cost-badge">$72</div>
+                        </div>
+                        <div class="subject-details">
+                            <div class="detail-item">
+                                <i class="fas fa-calendar"></i>
+                                <span>Cuatrimestre: 4°</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-clock"></i>
+                                <span>Duración: 1 dia</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-user"></i>
+                                <span>Prof. Hernández Silva</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-star"></i>
+                                <span>Créditos: 10</span>
+                            </div>
+                        </div>
+                        <div class="checkbox-custom">
+                            <i class="fas fa-check"></i>
+                        </div>
+                    </div>
+
+                    <div class="subject-card" data-subject="estadistica" data-cost="72">
+                        <div class="subject-header">
+                            <div class="subject-info">
+                                <h3>Estadística y Probabilidad</h3>
+                                <span class="subject-code">EST302</span>
+                            </div>
+                            <div class="cost-badge">$72</div>
+                        </div>
+                        <div class="subject-details">
+                            <div class="detail-item">
+                                <i class="fas fa-calendar"></i>
+                                <span>Cuatrimestre: 3°</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-clock"></i>
+                                <span>Duración: 1 dia</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-user"></i>
+                                <span>Prof. López Mendoza</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-star"></i>
+                                <span>Créditos: 5</span>
+                            </div>
+                        </div>
+                        <div class="checkbox-custom">
+                            <i class="fas fa-check"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="selection-summary" id="selectionSummary" style="display: none;">
+                <div class="summary-header">
+                    <h3 class="summary-title">Resumen de Selección</h3>
+                    <div class="total-cost" id="totalCost">$0</div>
+                </div>
+                <div class="selected-subjects" id="selectedSubjects"></div>
+            </div>
+
+            <div class="section payment-section" id="paymentSection" style="display: none;">
+                <h2 class="section-title">
+                    <i class="fas fa-credit-card"></i>
+                    Método de Pago
+                </h2>
+
+                <div class="payment-methods">
+                    <div class="payment-method" data-method="card">
+                        <div class="payment-icon">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <h4>Tarjeta de Crédito/Débito</h4>
+                        <p>Pago inmediato</p>
+                    </div>
+                    <div class="payment-method" data-method="bank">
+                        <div class="payment-icon">
+                            <i class="fas fa-university"></i>
+                        </div>
+                        <h4>Transferencia Bancaria</h4>
+                        <p>Procesamiento 1-2 días</p>
+                    </div>
+                    <div class="payment-method" data-method="paypal">
+                        <div class="payment-icon">
+                            <i class="fab fa-paypal"></i>
+                        </div>
+                        <h4>PayPal</h4>
+                        <p>Pago seguro</p>
+                    </div>
+                </div>
+
+                <div class="payment-form" id="paymentForm" style="display: none;">
+                    <h4 style="margin-bottom: 20px; color: #2c5530;">
+                        <i class="fas fa-lock"></i>
+                        Información de Pago Seguro
+                    </h4>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Número de Tarjeta</label>
+                        <input type="text" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Fecha de Vencimiento</label>
+                            <input type="text" class="form-input" placeholder="MM/YY" maxlength="5">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">CVV</label>
+                            <input type="text" class="form-input" placeholder="123" maxlength="3">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Nombre del Titular</label>
+                        <input type="text" class="form-input" placeholder="ALEXIS RAYMUNDO">
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="clearSelection()">
+                    <i class="fas fa-times"></i>
+                    Limpiar Selección
+                </button>
+                <button class="btn btn-primary" id="processPaymentBtn" onclick="processPayment()" style="display: none;">
+                    <i class="fas fa-credit-card"></i>
+                    Procesar Pago
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal de Confirmación -->
+    <div class="modal" id="confirmationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h3>¡Pago Procesado Exitosamente!</h3>
+            </div>
+            <div class="modal-body">
+                <p>Tu solicitud de recuperación ha sido procesada correctamente.</p>
+                <p><strong>Número de referencia:</strong> <span id="referenceNumber"></span></p>
+                <p>Recibirás un correo electrónico con los detalles y el calendario de clases.</p>
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="closeModal()">
+                    <i class="fas fa-check"></i>
+                    Entendido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedSubjects = [];
+        let totalCost = 0;
+
+        // Inicializar eventos
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSubjectCards();
+            initializePaymentMethods();
+        });
+
+        function initializeSubjectCards() {
+            const subjectCards = document.querySelectorAll('.subject-card');
+            subjectCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    toggleSubjectSelection(this);
+                });
+            });
+        }
+
+        function initializePaymentMethods() {
+            const paymentMethods = document.querySelectorAll('.payment-method');
+            paymentMethods.forEach(method => {
+                method.addEventListener('click', function() {
+                    selectPaymentMethod(this);
+                });
+            });
+        }
+
+        function toggleSubjectSelection(card) {
+            const subjectId = card.dataset.subject;
+            const cost = parseInt(card.dataset.cost);
+            
+            if (card.classList.contains('selected')) {
+                // Deseleccionar
+                card.classList.remove('selected');
+                selectedSubjects = selectedSubjects.filter(s => s.id !== subjectId);
+                totalCost -= cost;
+            } else {
+                // Verificar límite de 3 materias
+                if (selectedSubjects.length >= 3) {
+                    showAlert('Solo puedes seleccionar hasta 3 materias para recuperación.', 'warning');
+                    return;
+                }
+                
+                // Seleccionar
+                card.classList.add('selected');
+                selectedSubjects.push({
+                    id: subjectId,
+                    name: card.querySelector('h3').textContent,
+                    cost: cost
+                });
+                totalCost += cost;
+            }
+            
+            updateSelectionSummary();
+        }
+
+        function updateSelectionSummary() {
+            const summaryDiv = document.getElementById('selectionSummary');
+            const selectedSubjectsDiv = document.getElementById('selectedSubjects');
+            const totalCostDiv = document.getElementById('totalCost');
+            const paymentSection = document.getElementById('paymentSection');
+            const processPaymentBtn = document.getElementById('processPaymentBtn');
+            
+            if (selectedSubjects.length > 0) {
+                summaryDiv.style.display = 'block';
+                paymentSection.style.display = 'block';
+                processPaymentBtn.style.display = 'flex';
+                
+                // Actualizar costo total
+                totalCostDiv.textContent = `$${totalCost.toLocaleString()}`;
+                
+                // Actualizar materias seleccionadas
+                selectedSubjectsDiv.innerHTML = selectedSubjects.map(subject => `
+                    <div class="selected-subject-tag">
+                        <span>${subject.name}</span>
+                        <span style="font-weight: 600;">$${subject.cost.toLocaleString()}</span>
+                    </div>
+                `).join('');
+            } else {
+                summaryDiv.style.display = 'none';
+                paymentSection.style.display = 'none';
+                processPaymentBtn.style.display = 'none';
+            }
+        }
+
+        function selectPaymentMethod(method) {
+            // Remover selección anterior
+            document.querySelectorAll('.payment-method').forEach(m => {
+                m.classList.remove('selected');
+            });
+            
+            // Seleccionar nuevo método
+            method.classList.add('selected');
+            
+            // Mostrar formulario de pago
+            const paymentForm = document.getElementById('paymentForm');
+            paymentForm.style.display = 'block';
+        }
+
+        function clearSelection() {
+            selectedSubjects = [];
+            totalCost = 0;
+            
+            // Remover selección visual
+            document.querySelectorAll('.subject-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            updateSelectionSummary();
+        }
+
+        function processPayment() {
+            if (selectedSubjects.length === 0) {
+                showAlert('Debes seleccionar al menos una materia.', 'warning');
+                return;
+            }
+            
+            const selectedPaymentMethod = document.querySelector('.payment-method.selected');
+            if

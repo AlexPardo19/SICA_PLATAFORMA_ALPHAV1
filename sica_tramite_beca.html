@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SICA - Trámite de Beca</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            padding: 40px 30px 30px 30px;
+        }
+        .header {
+            background: linear-gradient(180deg, #2c5530 0%, #1a3a1f 100%);
+            color: white;
+            padding: 24px 30px;
+            border-radius: 16px 16px 0 0;
+            margin: -40px -30px 30px -30px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .header-title {
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .alert {
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .alert-info {
+            background: #e3f2fd;
+            border: 1px solid #2196F3;
+            color: #1976D2;
+        }
+        .becas-section {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 30px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        .becas-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #2c5530;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .beca-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .beca-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .beca-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1976D2;
+        }
+        .beca-status {
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            padding: 6px 14px;
+            display: inline-block;
+        }
+        .status-disponible {
+            background: #e8f5e8;
+            color: #2e7d32;
+            border: 1px solid #4CAF50;
+        }
+        .status-solicitada {
+            background: #fff3e0;
+            color: #ff9800;
+            border: 1px solid #ff9800;
+        }
+        .status-aprobada {
+            background: #e3f2fd;
+            color: #1976D2;
+            border: 1px solid #2196F3;
+        }
+        .beca-requisitos {
+            margin-left: 30px;
+            font-size: 15px;
+            color: #555;
+        }
+        .beca-btn {
+            background: linear-gradient(135deg, #4CAF50, #81C784);
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.15);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            width: fit-content;
+        }
+        .beca-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(76, 175, 80, 0.2);
+        }
+        @media (max-width: 700px) {
+            .container {
+                padding: 18px 5px 10px 5px;
+            }
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 18px 10px;
+            }
+            .becas-section {
+                padding: 18px 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-title">
+                <i class="fas fa-hand-holding-usd"></i>
+                Trámite de Beca
+            </div>
+        </div>
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            <div>
+                <strong>Notificaciones:</strong> Consulta y solicita las becas disponibles para este periodo. Recibirás avisos sobre el estado de tus solicitudes aquí.
+            </div>
+        </div>
+        <div class="becas-section">
+            <div class="becas-title">
+                <i class="fas fa-gift"></i>
+                Becas Disponibles
+            </div>
+            <!-- Ejemplo de becas, reemplazar por datos reales desde backend -->
+            <div class="beca-card">
+                <div class="beca-header">
+                    <span class="beca-title">Beca de Excelencia Académica</span>
+                    <span class="beca-status status-disponible">Disponible</span>
+                </div>
+                <div class="beca-requisitos">
+                    Requisitos: Promedio mayor a 90, sin materias reprobadas.
+                </div>
+                <button class="beca-btn" onclick="solicitarBeca('excelencia')"><i class="fas fa-paper-plane"></i> Solicitar</button>
+            </div>
+            <div class="beca-card">
+                <div class="beca-header">
+                    <span class="beca-title">Beca Socioeconómica</span>
+                    <span class="beca-status status-solicitada">Solicitada</span>
+                </div>
+                <div class="beca-requisitos">
+                    Requisitos: Estudio socioeconómico, comprobante de ingresos.
+                </div>
+                <button class="beca-btn" style="background: #bdbdbd; cursor: not-allowed;" disabled><i class="fas fa-clock"></i> En revisión</button>
+            </div>
+            <div class="beca-card">
+                <div class="beca-header">
+                    <span class="beca-title">Beca Deportiva</span>
+                    <span class="beca-status status-aprobada">Aprobada</span>
+                </div>
+                <div class="beca-requisitos">
+                    Requisitos: Integrante de equipo representativo, carta de entrenador.
+                </div>
+                <button class="beca-btn" style="background: #2196F3;"><i class="fas fa-check"></i> Ver Detalles</button>
+            </div>
+        </div>
+    </div>
+    <div style="margin-top: 30px; text-align: center;">
+        <a href="sica_completo_v2.html" class="beca-btn" style="background: #f8f9fa; color: #1976D2; border: 2px solid #2196F3;"><i class="fas fa-home"></i> Regresar al Menú Principal</a>
+    </div>
+    <script>
+        function mostrarMensaje(msg, tipo = 'info') {
+            const div = document.createElement('div');
+            div.style.cssText = 'margin:20px 0;padding:16px;border-radius:10px;text-align:center;font-weight:600;';
+            if (tipo === 'error') div.style.background = '#ffebee', div.style.color = '#c62828';
+            else if (tipo === 'exito') div.style.background = '#e8f5e8', div.style.color = '#2e7d32';
+            else div.style.background = '#e3f2fd', div.style.color = '#1976D2';
+            div.textContent = msg;
+            document.querySelector('.container').prepend(div);
+        }
+        const alumno = JSON.parse(localStorage.getItem('alumno'));
+        if (!alumno || !alumno.matricula) {
+            mostrarMensaje('Debes iniciar sesión para consultar y solicitar becas.', 'error');
+            setTimeout(() => { window.location.href = 'sica_completo_v2.html'; }, 1800);
+        } else {
+            fetch(`http://localhost:3001/api/becas/${alumno.matricula}`)
+                .then(res => res.json())
+                .then(data => {
+                    const becasSection = document.querySelector('.becas-section');
+                    becasSection.innerHTML = '<div class="becas-title"><i class="fas fa-gift"></i> Becas Disponibles</div>';
+                    if (!Array.isArray(data) || data.length === 0) {
+                        mostrarMensaje('No hay becas registradas para tu matrícula.', 'error');
+                        return;
+                    }
+                    data.forEach(beca => {
+                        let statusClass = 'status-disponible';
+                        if (beca.estado === 'Solicitada') statusClass = 'status-solicitada';
+                        if (beca.estado === 'Aprobada') statusClass = 'status-aprobada';
+                        becasSection.innerHTML += `<div class="beca-card">
+                            <div class="beca-header">
+                                <span class="beca-title">${beca.tipo}</span>
+                                <span class="beca-status ${statusClass}">${beca.estado}</span>
+                            </div>
+                            <div class="beca-requisitos">Requisitos: (ver detalles en convocatoria)</div>
+                            ${beca.estado === 'Disponible' ? `<button class='beca-btn' onclick='solicitarBeca("${beca.tipo}")'><i class='fas fa-paper-plane'></i> Solicitar</button>` : beca.estado === 'Solicitada' ? `<button class='beca-btn' style='background:#bdbdbd;cursor:not-allowed;' disabled><i class='fas fa-clock'></i> En revisión</button>` : `<button class='beca-btn' style='background:#2196F3;'><i class='fas fa-check'></i> Ver Detalles</button>`}
+                        </div>`;
+                    });
+                })
+                .catch(() => mostrarMensaje('Error al conectar con el servidor. Intenta más tarde.', 'error'));
+        }
+        function solicitarBeca(tipo) {
+            if (!alumno || !alumno.matricula) {
+                mostrarMensaje('Sesión inválida. Inicia sesión nuevamente.', 'error');
+                setTimeout(() => { window.location.href = 'sica_completo_v2.html'; }, 1800);
+                return;
+            }
+            fetch(`http://localhost:3001/api/becas/${alumno.matricula}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tipo })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) mostrarMensaje('Solicitud de beca enviada.', 'exito');
+                    else mostrarMensaje(data.mensaje || 'No se pudo solicitar la beca.', 'error');
+                })
+                .catch(() => mostrarMensaje('Error al conectar con el servidor. Intenta más tarde.', 'error'));
+        }
+    </script>
+</body>
+</html> 

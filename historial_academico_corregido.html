@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SICA - Historial Académico Móvil</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 414px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            background: linear-gradient(180deg, #2c5530 0%, #1a3a1f 100%);
+            color: white;
+            padding: 20px 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-20px, -20px) rotate(180deg); }
+        }
+        
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateX(-2px);
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #4CAF50, #81C784);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+        
+        .header-info {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        .header-subtitle {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 16px;
+            background: #f8f9fa;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 16px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4CAF50, #81C784);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            border-color: #e8f5e8;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c5530;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .content {
+            padding: 0 16px 16px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 24px 0 12px;
+            color: #2c5530;
+            position: relative;
+            padding-left: 12px;
+        }
+        
+        .section-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 20px;
+            background: linear-gradient(to bottom, #4CAF50, #81C784);
+            border-radius: 2px;
+        }
+        
+        .semester-card {
+            background: white;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .semester-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4CAF50, #81C784);
+        }
+        
+        .semester-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+        
+        .semester-header {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e8f5e8 100%);
+            padding: 16px;
+            border-bottom: 1px solid #e8f5e8;
+        }
+        
+        .semester-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .semester-name {
+            font-weight: 600;
+            color: #2c5530;
+            font-size: 16px;
+        }
+        
+        .semester-average {
+            background: linear-gradient(135deg, #4CAF50, #81C784);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+        }
+        
+        .subjects-list {
+            padding: 0;
+        }
+        
+        .subject-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            transition: background-color 0.2s ease;
+        }
+        
+        .subject-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .subject-item:last-child {
+            border-bottom: none;
+        }
+        
+        .subject-info {
+            flex: 1;
+        }
+        
+        .subject-name {
+            font-weight: 500;
+            color: #2c5530;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+        
+        .subject-code {
+            font-size: 12px;
+            color: #64748b;
+        }
+        
+        .subject-grade {
+            font-weight: 700;
+            font-size: 16px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            min-width: 45px;
+            text-align: center;
+        }
+        
+        .grade-excellent { 
+            background: linear-gradient(135deg, #e8f5e8, #c8e6c9); 
+            color: #2e7d32; 
+            box-shadow: 0 2px 8px rgba(46, 125, 50, 0.2);
+        }
+        .grade-good { 
+            background: linear-gradient(135deg, #f3e5f5, #e1bee7); 
+            color: #7b1fa2; 
+            box-shadow: 0 2px 8px rgba(123, 31, 162, 0.2);
+        }
+        .grade-average { 
+            background: linear-gradient(135deg, #fff3e0, #ffcc02); 
+            color: #ef6c00; 
+            box-shadow: 0 2px 8px rgba(239, 108, 0, 0.2);
+        }
+        .grade-poor { 
+            background: linear-gradient(135deg, #ffebee, #ffcdd2); 
+            color: #c62828; 
+            box-shadow: 0 2px 8px rgba(198, 40, 40, 0.2);
+        }
+        
+        .floating-action {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #4CAF50, #81C784);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(76, 175, 80, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .floating-action:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 30px rgba(76, 175, 80, 0.6);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 16px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #4CAF50, #81C784);
+            transition: width 0.5s ease;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-text {
+            text-align: center;
+            font-size: 12px;
+            color: #2c5530;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+        
+        /* Efectos adicionales para mantener consistencia */
+        .stat-card:nth-child(1) .stat-value { color: #4CAF50; }
+        .stat-card:nth-child(2) .stat-value { color: #2c5530; }
+        .stat-card:nth-child(3) .stat-value { color: #81C784; }
+        .stat-card:nth-child(4) .stat-value { color: #388E3C; }
+        
+        /* Animaciones */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .semester-card {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+        
+        .semester-card:nth-child(2) { animation-delay: 0.1s; }
+        .semester-card:nth-child(3) { animation-delay: 0.2s; }
+        .semester-card:nth-child(4) { animation-delay: 0.3s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-top">
+                <button class="back-btn">← Atrás</button>
+                <div class="user-avatar">AR</div>
+            </div>
+            <div class="header-info">
+                <h1 class="header-title">Historial Académico</h1>
+                <p class="header-subtitle">ALEXIS RAYMUNDO</p>
+            </div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">8.7</div>
+                <div class="stat-label">Promedio</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">4°</div>
+                <div class="stat-label">Cuatrimestre</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">24/72</div>
+                <div class="stat-label">Materias</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">5/9</div>
+                <div class="stat-label">Materias Adeudadas</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 75%"></div>
+            </div>
+            <div class="progress-text">75% del programa completado</div>
+
+            <h2 class="section-title">Historial por Semestres</h2>
+
+            <div class="semester-card">
+                <div class="semester-header">
+                    <div class="semester-info">
+                        <div class="semester-name">3° Cuatrimestre</div>
+                        <div class="semester-average">8.9</div>
+                    </div>
+                </div>
+                <div class="subjects-list">
+                    <div class="subject-item">
+                        <div class="subject-info">
+                            <div class="subject-name">Desarrollo de Aplicaciones Web</div>
+                            <div class="subject-code">DAW601</div>
+                        </div>
+                        <div class="subject-grade grade-excellent">9.2</div>
+                    </div>
+                    <div class="subject-item">
+                        <div class="subject-info">
+                            <div class="subject-name">Base de Datos Avanzadas</div>
+                            <div class="subject-code">BDA602</div>
+                        </div>
+                        <div class="subject-grade grade-excellent">8.8</div>
+                    </div>
+                    <div class="subject-item">
+                        <div class="subject-info">
+                            <div class="subject-name">Sistemas Distribuidos</div>
+                            <div class="subject-code">SID603</div>
+                        </div>
+                        <div class="subject-grade grade-excellent">9.0</div>
+                    </div>
+                    <div class="subject-item">
+                        <div class="subject-info">
+                            <div class="subject-name">Inteligencia Artificial</div>
+                            <div class="subject-code">IAR604</div>
+                        </div>
+                        <div class="subject-grade grade-good">8.5</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="semester-card">
+                <div class="semester-header">
+                    <div class="semester-info">
+                        <div class="semester-name">2° Cuatrimestre</div>
+                        <div class="semester-average">8.6</div>
+                    </div>
+                </div>
+                <div class="subjects-list">
+                    <div class="subject-item">
+                        <div class="subject-info">
+                            <div class="subject-name">Ingeniería de Software</div>
+                            <div class="subject-code">ISW501</div>
+                        </div>
+                        <div class="subject-grade grade-excellent">9.1</div>
+                    </div>
+                    <div class="subject-item">
+                        <div class="subject-info">
+                            <div class="subject-name">Redes de Computadoras</div>
+                            <div class="subject-code">RDC502</div>
+                        </div>
+                        <div class="subject-grade grade-good">8.3</div>
+                    </div>
+                    <div class="subject-item">
+                        <div class="subject-info">
+                            <div class="subject-name">Arquitectura de Software</div>
+                            <div class="subject-code">ARS503</div>
+                        </div>
+                        <div class="subject-grade grade-excellent">8.7</div>
+                    </div>
+                    <div class="subject-item">
+                        <div class="subject-info">
+                            <div class="subject-name">Seguridad Informática</div>
+                            <div class="subject-code">SEI504</div>
+                        </div>
+                        <div class="subject-grade grade-good">8.2</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="semester-card">
+                <div class="semester-header">
+                    <div class="semester-info">
+                        <div class="semester-name">1° Cuatrimestre</div>
+                        <div class="semester-average">8.5</div>
+                    </div>
+                </div>
+                <div class="subjects-list">
+                    <div class="subject-item">
+                        <div class="subject-info">
+                            <div class="subject-name">Programación Orientada a Objetos</div>
+                            <div class="subject-code">POO401</div>
+                        </div>
+                        <div class="subject-grade grade-excellent">8.9</div>
+                    </div>
+                    <div class="subject-item">
+                        <div class="subject-info">
+                            <div class="subject-name">Estructura de Datos</div>
+                            <div class="subject-code">EDT402</div>
+                        </div>
+                        <div class="subject-grade grade-good">8.1</div>
+                    </div>
+                    <div class="subject-item">
+                        <div class="subject-info">
+                            <div class="subject-name">Sistemas Operativos</div>
+                            <div class="subject-code">SOP403</div>
+                        </div>
+                        <div class="subject-grade grade-excellent">8.7</div>
+                    </div>
+                    <div class="subject-item">
+                        <div class="subject-info">
+                            <div class="subject-name">Análisis de Algoritmos</div>
+                            <div class="subject-code">ALA404</div>
+                        </div>
+                        <div class="subject-grade grade-good">8.3</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="floating-action">📊</button>
+    </div>
+</body>
+</html>
